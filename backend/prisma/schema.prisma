@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Business entity - discovered businesses
+model Business {
+  id                String    @id @default(cuid())
+  name              String
+  address           String?
+  city              String
+  country           String    @default("Ireland")
+  postalCode        String?
+  phone             String?
+  email             String?
+  website           String?
+  businessType      String    // restaurant, hotel, retail, service, professional
+  googlePlaceId     String?   @unique
+  latitude          Float?
+  longitude         Float?
+  rating            Float?    // Google rating if available
+  totalReviews      Int?      // Total reviews on Google
+  status            BusinessStatus @default(PENDING)
+  
+  // Analysis
+  websiteAnalysis   WebsiteAnalysis?
+  lead              Lead?
+  
+  // Timestamps
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  discoveredAt      DateTime  @default(now())
+  
+  // Indexes
+  @@index([city])
+  @@index([businessType])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Website analysis results
+model WebsiteAnalysis {
+  id                String    @id @default(cuid())
+  businessId        String    @unique
+  business          Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  // Analysis results
+  url               String
+  screenshotPath    String?   // Path to stored screenshot
+  statusCode        Int?
+  loadTime          Int?      // in milliseconds
+  hasContactForm    Boolean   @default(false)
+  hasBookingSystem  Boolean   @default(false)
+  hasEcommerce      Boolean   @default(false)
+  mobileFriendly    Boolean   @default(false)
+  seoScore          Int?      // 0-100
+  performanceScore  Int?      // 0-100
+  accessibilityScore Int?     // 0-100
+  technologies      String[]  // Detected technologies (React, WordPress, etc.)
+  
+  // Content analysis
+  pageTitle         String?
+  metaDescription   String?
+  wordCount         Int?
+  hasBlog           Boolean   @default(false)
+  hasPortfolio      Boolean   @default(false)
+  hasTestimonials   Boolean   @default(false)
+  
+  // Issues
+  issues            String[]  // List of detected issues
+  recommendations   String[]  // List of recommendations
+  
+  // Timestamps
+  analyzedAt        DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  @@index([analyzedAt])
+  @@index([seoScore])
+  @@index([performanceScore])
+}
+
+// Lead scoring and prioritization
+model Lead {
+  id                String    @id @default(cuid())
+  businessId        String    @unique
+  business          Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  // Scoring
+  score             Int       @default(0) // 0-100
+  priority          Priority  @default(MEDIUM)
+  dealValue         Int       // Estimated deal value in EUR (2000-5000)
+  confidence        Int       @default(50) // 0-100 confidence in score
+  
+  // Scoring factors
+  websiteQuality    Int       @default(0) // 0-100
+  businessSize      Int       @default(0) // 0-100
+  industryPotential Int       @default(0) // 0-100
+  locationScore     Int       @default(0) // 0-100
+  
+  // Status
+  status            LeadStatus @default(NEW)
+  assignedTo        String?   // User ID if assigned
+  nextFollowUp      DateTime?
+  
+  // Notes
+  notes             String?
+  
+  // Timestamps
+  scoredAt          DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  @@index([score])
+  @@index([priority])
+  @@index([status])
+  @@index([scoredAt])
+}
+
+// Generated proposals
+model Proposal {
+  id                String    @id @default(cuid())
+  leadId            String    @unique
+  lead              Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  // Proposal details
+  title             String
+  content           String    // Full proposal content (HTML/Markdown)
+  summary           String    // Executive summary
+  services          String[]  // Proposed services
+  timeline          String    // Project timeline
+  investment        Int       // Total investment amount in EUR
+  paymentTerms      String?
+  validityPeriod    Int       @default(30) // Days
+  
+  // AI generation info
+  generatedBy       String    @default("deepseek") // deepseek or tensorix
+  model             String?
+  tokensUsed        Int?
+  
+  // Status
+  status            ProposalStatus @default(DRAFT)
+  sentAt            DateTime?
+  viewedAt          DateTime?
+  acceptedAt        DateTime?
+  rejectedAt        DateTime?
+  
+  // Timestamps
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  @@index([status])
+  @@index([createdAt])
+}
+
+// System analytics and metrics
+model Analytics {
+  id                String    @id @default(cuid())
+  date              DateTime  @unique
+  
+  // Discovery metrics
+  businessesDiscovered Int    @default(0)
+  businessesAnalyzed  Int     @default(0)
+  
+  // Lead metrics
+  leadsGenerated    Int       @default(0)
+  leadsScored       Int       @default(0)
+  
+  // Proposal metrics
+  proposalsGenerated Int      @default(0)
+  proposalsSent     Int       @default(0)
+  proposalsAccepted Int       @default(0)
+  proposalsRejected Int       @default(0)
+  
+  // Value metrics
+  totalPipelineValue Int      @default(0) // Sum of all lead deal values
+  acceptedValue     Int       @default(0) // Sum of accepted proposal values
+  
+  // Performance metrics
+  avgLeadScore      Float     @default(0)
+  avgDealValue      Float     @default(0)
+  conversionRate    Float     @default(0) // Leads to proposals
+  
+  // System metrics
+  uptimePercentage  Float     @default(100)
+  apiRequests       Int       @default(0)
+  errorsCount       Int       @default(0)
+  
+  @@index([date])
+}
+
+// Agent execution logs
+model AgentExecution {
+  id                String    @id @default(cuid())
+  agentType         AgentType
+  status            ExecutionStatus @default(SUCCESS)
+  
+  // Execution details
+  startedAt         DateTime  @default(now())
+  completedAt       DateTime?
+  duration          Int?      // in milliseconds
+  
+  // Results
+  itemsProcessed    Int       @default(0)
+  itemsFailed       Int       @default(0)
+  details           String?   // JSON details of execution
+  
+  // Error info
+  errorMessage      String?
+  stackTrace        String?
+  
+  @@index([agentType])
+  @@index([startedAt])
+  @@index([status])
+}
+
+// Enums
+enum BusinessStatus {
+  PENDING
+  ANALYZED
+  SCORED
+  ARCHIVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum AgentType {
+  DISCOVERY
+  ANALYSIS
+  SCORING
+  PROPOSAL
+}
+
+enum ExecutionStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  PARTIAL_SUCCESS
+}

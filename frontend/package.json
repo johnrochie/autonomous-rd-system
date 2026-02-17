@@ -1,0 +1,48 @@
+{
+  "name": "autonomous-rd-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next.js 16 Dashboard for Autonomous Research & Development System",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@heroicons/react": "^2.1.1",
+    "@tanstack/react-query": "^5.12.2",
+    "@tanstack/react-table": "^8.11.2",
+    "axios": "^1.6.7",
+    "chart.js": "^4.4.1",
+    "date-fns": "^3.0.6",
+    "next": "14.0.4",
+    "react": "^18.2.0",
+    "react-chartjs-2": "^5.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.10.3",
+    "tailwindcss": "^4.0.0-alpha.6",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "autoprefixer": "^10.4.16",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "14.0.4",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^4.0.0-alpha.6",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "nextjs",
+    "dashboard",
+    "autonomous",
+    "business-discovery",
+    "analytics"
+  ],
+  "author": "Autonomous R&D System Team",
+  "license": "MIT"
+}
