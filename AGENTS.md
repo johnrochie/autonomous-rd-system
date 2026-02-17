@@ -166,7 +166,7 @@ Default weights (sum to 1.0):
 ## API Documentation
 
 ### Base URL
-- Development: `http://localhost:3001`
+- Development: `http://localhost:3003`
 - Production: `https://api.yourdomain.com`
 
 ### Health Check

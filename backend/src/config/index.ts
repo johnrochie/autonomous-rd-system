@@ -6,8 +6,8 @@ dotenv.config();
 const configSchema = z.object({
   // Server
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.string().transform(Number).default('3001'),
-  CORS_ORIGIN: z.string().default('http://localhost:3000'),
+  PORT: z.string().transform(Number).default('3003'),
+  CORS_ORIGIN: z.string().default('http://localhost:3002'),
   
   // Database
   DATABASE_URL: z.string().url(),

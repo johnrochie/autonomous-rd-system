@@ -89,9 +89,9 @@ npm run docker:up
 
 ### Development
 
-- Backend: http://localhost:3001
-- Frontend: http://localhost:3000
-- API Documentation: http://localhost:3001/api-docs
+- Backend: http://localhost:3003
+- Frontend: http://localhost:3002
+- API Documentation: http://localhost:3003/api-docs
 
 ## 📊 Database Schema
 
